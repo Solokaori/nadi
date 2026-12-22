@@ -10,59 +10,53 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :root {
-      --phone-w: 390px;
-      --phone-h: 780px;
-    }
-
     body {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0d0d10;
+      background: #e9e4de;
       font-family: 'Inter', sans-serif;
-      padding: 16px;
+      padding: 14px;
       overflow: hidden;
     }
 
-    .device {
+    .phone-frame {
       position: relative;
-      width: min(100vw - 24px, var(--phone-w));
-      height: min(94vh, var(--phone-h));
+      width: min(100vw - 24px, 390px);
+      height: min(94vh, 780px);
       border-radius: 38px;
       overflow: hidden;
       background: #060608;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255,255,255,0.08);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(20, 20, 24, 0.14);
     }
 
-    /* Верхний мини-плеер */
+    /* Верхний плеер */
     .top-pill {
       position: absolute;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(242, 240, 245, 0.96);
-      color: #141418;
-      padding: 6px 12px 6px 7px;
+      gap: 9px;
+      background: rgba(250, 248, 245, 0.96);
+      color: #15151a;
+      padding: 5px 11px 5px 6px;
       border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.22);
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
       user-select: none;
       white-space: nowrap;
     }
 
     .mini-disc {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: radial-gradient(circle, #c8c6d0 0 20%, #141418 22% 45%, #34343d 65%);
+      background: radial-gradient(circle, #f48fb1 0 20%, #15151a 22% 45%, #34343d 65%);
     }
-
     .mini-disc.spin { animation: spin 4s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -74,10 +68,10 @@
     }
 
     .pill-btn {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: #141418;
+      background: #15151a;
       color: #fff;
       display: grid;
       place-items: center;
@@ -90,16 +84,16 @@
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.55s ease;
+      transition: opacity 0.6s ease;
     }
     .scene.active {
       opacity: 1;
       pointer-events: auto;
     }
 
-    /* СЦЕНА 1: Улучшенные лилии */
+    /* СЦЕНА 1: Лилии на чёрном */
     #scene-lilies {
-      background: radial-gradient(circle at 50% 42%, #191820 0%, #060608 72%);
+      background: #050507;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -109,29 +103,25 @@
 
     #lilyCanvas {
       width: 100%;
-      height: 75%;
+      height: 78%;
       display: block;
     }
 
     .dedication {
       position: relative;
-      z-index: 3;
+      z-index: 4;
       text-align: center;
-      margin-top: -38px;
-      color: #f4f3f7;
+      margin-top: -42px;
+      color: #fff;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      transition: opacity 1.1s ease;
     }
-    .dedication.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .dedication.show { opacity: 1; }
     .dedication .for {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
       font-size: 24px;
-      opacity: 0.85;
+      opacity: 0.9;
     }
     .dedication .name {
       font-family: 'Cormorant Garamond', serif;
@@ -139,215 +129,228 @@
       line-height: 1;
     }
 
-    .skip-btn {
+    .next-btn {
       position: absolute;
-      bottom: 22px;
+      bottom: 20px;
       z-index: 5;
-      background: rgba(255,255,255,0.1);
-      color: #f4f3f7;
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 9px 20px;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
       border-radius: 999px;
+      padding: 8px 18px;
       font-size: 12px;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-    .skip-btn:hover {
-      background: rgba(255,255,255,0.18);
-      transform: translateY(-1px);
+      backdrop-filter: blur(6px);
     }
 
-    /* ТЁМНЫЙ ЦВЕТОЧНЫЙ ПЕРЕХОД (как на видео, но чёрно-серый) */
-    .dark-floral-transition {
+    /* Медленный переход с тёмными цветами */
+    #floralTransition {
       position: absolute;
       inset: 0;
-      z-index: 45;
+      z-index: 50;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.5s ease;
     }
-    .dark-floral-transition.active {
-      opacity: 1;
-    }
-    #floralTransitionCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #floralTransition.active { opacity: 1; }
+    #floralTransitionCanvas { width: 100%; height: 100%; display: block; }
 
-    /* СЦЕНА 2: ТВ и флешка */
+    /* СЦЕНА 2: Ретро-ТВ и флешка */
     #scene-tv {
-      background: linear-gradient(180deg, #1b1b20 0%, #121216 55%, #0b0b0e 100%);
+      background: linear-gradient(180deg, #f5e9ea 0%, #ecd9d4 52%, #e6d1c8 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 24px;
-      padding: 70px 24px 36px;
-      color: #e6e4ec;
+      gap: 20px;
+      padding: 64px 22px 28px;
+      color: #3f3636;
     }
 
-    .tv-hint {
+    .tv-caption {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      font-size: 22px;
+      font-size: 21px;
       text-align: center;
-      color: #d0cdd9;
     }
 
-    .tv-box {
-      width: 240px;
-      height: 185px;
-      background: #2b2b33;
-      border: 6px solid #454550;
-      border-radius: 26px;
+    .crt-tv {
+      width: 246px;
+      height: 192px;
+      background: #e9dec8;
+      border: 5px solid #cfc1a7;
+      border-radius: 28px;
       padding: 14px;
-      box-shadow: 0 18px 35px rgba(0,0,0,0.55);
+      box-shadow: 0 18px 34px rgba(60, 46, 42, 0.16);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
     }
 
-    .tv-screen {
+    .crt-screen {
       flex: 1;
-      background: #0d100e;
-      border-radius: 16px;
+      background: #1d2420;
+      border-radius: 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #b7c2ba;
+      gap: 10px;
+      color: #9ce69c;
       font-family: 'VT323', monospace;
       font-size: 22px;
-      gap: 8px;
       padding: 10px;
     }
 
-    .progress-bar {
+    .load-box {
       width: 82%;
-      height: 12px;
-      border: 2px solid #b7c2ba;
+      height: 16px;
+      border: 2px solid #9ce69c;
       padding: 2px;
       display: none;
     }
-    .progress-fill {
-      height: 100%;
+    .load-fill {
       width: 0%;
-      background: #e2e0ea;
-      transition: width 1.4s ease;
+      height: 100%;
+      background: #8ee08e;
+      transition: width 2.2s steps(12);
     }
 
-    .usb-btn {
-      background: #26262e;
-      color: #f0eff5;
-      border: 2px solid #6e6d7a;
-      border-radius: 14px;
-      padding: 12px 22px;
-      font-family: 'VT323', monospace;
-      font-size: 22px;
-      cursor: pointer;
-      box-shadow: 0 7px 0 #141419;
-    }
-    .usb-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 3px 0 #141419;
-    }
-
-    /* СЦЕНА 3: Ретро-рабочий стол в тёмных тонах */
-    #scene-desktop {
-      background:
-        radial-gradient(circle at 65% 24%, rgba(255,255,255,0.12), transparent 36%),
-        linear-gradient(180deg, #151824 0%, #24293a 52%, #141819 53%, #0b0d0e 100%);
-      padding: 68px 18px 24px;
-    }
-
-    .icons-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-top: 8px;
-    }
-
-    .desk-icon {
+    .usb-stick {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      color: #f0eff5;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-      font-size: 12px;
+    }
+
+    .usb-body {
+      background: #82e6c8;
+      border: 3px solid #48b89a;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-family: 'VT323', monospace;
+      font-size: 21px;
+      color: #16362d;
+      box-shadow: 0 7px 0 #3f9f85;
+    }
+    .usb-stick:active .usb-body {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #3f9f85;
+    }
+    .usb-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: #6b5e5c;
+    }
+
+    /* СЦЕНА 3: Рабочий стол в духе XP */
+    #scene-desktop {
+      background:
+        radial-gradient(circle at 72% 28%, rgba(255,255,255,0.75), transparent 34%),
+        linear-gradient(180deg, #3a77e6 0%, #86b9f7 56%, #68b841 57%, #3e8c28 100%);
+      padding: 62px 16px 46px;
+    }
+
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+      font-size: 11px;
       text-align: center;
     }
 
-    .icon-thumb {
-      width: 56px;
-      height: 56px;
+    .app-box {
+      width: 54px;
+      height: 54px;
       border-radius: 12px;
-      background: rgba(28, 28, 36, 0.92);
-      border: 2px solid #626478;
+      background: rgba(255,255,255,0.92);
+      border: 2px solid #2e568c;
       display: grid;
       place-items: center;
-      font-size: 26px;
+      font-size: 25px;
       overflow: hidden;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.2);
     }
-    .icon-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .app-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Всплывающее окно */
-    .win {
+    .xp-window {
       position: absolute;
-      left: 18px;
-      right: 18px;
-      bottom: 28px;
-      background: #1b1b22;
-      border: 2px solid #757688;
-      border-radius: 8px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      left: 16px;
+      right: 16px;
+      bottom: 46px;
+      background: #f5efe6;
+      border: 2px solid #163c8a;
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.38);
       display: none;
-      z-index: 20;
+      z-index: 25;
       overflow: hidden;
     }
-    .win.open { display: block; }
+    .xp-window.open { display: block; }
 
-    .win-bar {
-      background: linear-gradient(90deg, #121217, #343542);
-      color: #f4f3f7;
-      padding: 7px 10px;
+    .xp-bar {
+      background: linear-gradient(90deg, #163c8a, #447ad4);
+      color: #fff;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .win-close {
-      background: #2f2f39;
+    .xp-close {
+      background: #d9534f;
       color: #fff;
-      border: 1px solid #8a8b9d;
-      width: 22px;
-      height: 22px;
-      font-size: 12px;
+      border: 1px solid #fff;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
       cursor: pointer;
     }
-    .win-body {
+    .xp-content {
       padding: 14px;
-      color: #eceaf2;
+      color: #242126;
       font-family: 'VT323', monospace;
       font-size: 21px;
       line-height: 1.25;
     }
-    .win-body img {
+    .xp-content img {
       width: 100%;
-      max-height: 240px;
+      max-height: 230px;
       object-fit: cover;
       border-radius: 6px;
       margin-bottom: 10px;
       display: block;
     }
+
+    .bottom-note {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: rgba(255,255,255,0.92);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.55);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
-  <div class="device">
+  <div class="phone-frame">
     <audio id="bgAudio" src="music.mp3" loop preload="auto"></audio>
 
     <div class="top-pill" id="playerPill">
@@ -358,60 +361,77 @@
 
     <!-- Сцена 1 -->
     <section class="scene active" id="scene-lilies">
-      <canvas id="lilyCanvas" width="390" height="580"></canvas>
+      <canvas id="lilyCanvas" width="390" height="600"></canvas>
       <div class="dedication" id="dedication">
         <div class="for">for</div>
         <div class="name">Nadin</div>
       </div>
-      <button class="skip-btn" id="toTvBtn">Plug in memories →</button>
+      <button class="next-btn" id="openMemoriesBtn">Open memories →</button>
     </section>
 
     <!-- Сцена 2 -->
     <section class="scene" id="scene-tv">
-      <div class="tv-hint">plug it in to see what's inside</div>
-      <div class="tv-box">
-        <div class="tv-screen" id="tvScreen">
-          <span id="tvStatus">NO SIGNAL</span>
-          <div class="progress-bar" id="tvBar">
-            <div class="progress-fill" id="tvFill"></div>
+      <div class="tv-caption">plug it in to see what's inside</div>
+      <div class="crt-tv">
+        <div class="crt-screen">
+          <span id="crtLabel">NO SIGNAL</span>
+          <div class="load-box" id="loadBox">
+            <div class="load-fill" id="loadFill"></div>
           </div>
         </div>
       </div>
-      <button class="usb-btn" id="plugBtn">🔌 memories.txt</button>
+      <div class="usb-stick" id="usbStick">
+        <div class="usb-body">🔌 nadin's memory stick</div>
+        <div class="usb-sub">plug it into the monitor</div>
+      </div>
     </section>
 
     <!-- Сцена 3 -->
     <section class="scene" id="scene-desktop">
-      <div class="icons-grid">
-        <div class="desk-icon" data-win="note1">
-          <div class="icon-thumb">💌</div>
-          <span>reminder.txt</span>
+      <div class="desktop-grid">
+        <div class="app-icon" data-app="notes">
+          <div class="app-box">📒</div>
+          <span>Notes</span>
         </div>
-        <div class="desk-icon" data-win="photo1">
-          <div class="icon-thumb">
-            <img src="photo1.jpg" alt="photo 1" onerror="this.style.display='none'; this.parentNode.textContent='📷';">
-          </div>
-          <span>memory_01.jpg</span>
+        <div class="app-icon" data-app="love">
+          <div class="app-box">💌</div>
+          <span>Love Note</span>
         </div>
-        <div class="desk-icon" data-win="photo2">
-          <div class="icon-thumb">
-            <img src="photo2.jpg" alt="photo 2" onerror="this.style.display='none'; this.parentNode.textContent='🖤';">
+        <div class="app-icon" data-app="photo1">
+          <div class="app-box">
+            <img src="photo1.jpg" alt="photo1" onerror="this.style.display='none'; this.parentNode.textContent='🖼️';">
           </div>
-          <span>memory_02.jpg</span>
+          <span>Photos 1</span>
+        </div>
+        <div class="app-icon" data-app="photo2">
+          <div class="app-box">
+            <img src="photo2.jpg" alt="photo2" onerror="this.style.display='none'; this.parentNode.textContent='📷';">
+          </div>
+          <span>Photos 2</span>
+        </div>
+        <div class="app-icon" data-app="voice">
+          <div class="app-box">🎙️</div>
+          <span>Voice Note</span>
+        </div>
+        <div class="app-icon" data-app="song">
+          <div class="app-box">🎧</div>
+          <span>Baby Came Home 2</span>
         </div>
       </div>
 
-      <div class="win" id="winBox">
-        <div class="win-bar">
-          <span id="winTitle">reminder.txt</span>
-          <button class="win-close" id="winClose">✕</button>
+      <div class="xp-window" id="xpWindow">
+        <div class="xp-bar">
+          <span id="xpTitle">Notes</span>
+          <button class="xp-close" id="xpClose">✕</button>
         </div>
-        <div class="win-body" id="winBody"></div>
+        <div class="xp-content" id="xpContent"></div>
       </div>
+
+      <div class="bottom-note">© a little note from me — Aman</div>
     </section>
 
-    <!-- Тёмный цветочный переход поверх сцен -->
-    <div class="dark-floral-transition" id="floralTransition">
+    <!-- Медленный переход с тёмными цветами -->
+    <div id="floralTransition">
       <canvas id="floralTransitionCanvas" width="390" height="780"></canvas>
     </div>
   </div>
@@ -423,23 +443,26 @@
     const pillIcon = document.getElementById('pillIcon');
     let playing = false;
 
-    async function toggleAudio(forcePlay = false) {
+    async function ensureMusic(toggleIfAlreadyPlaying = false) {
       try {
-        if (!playing || forcePlay) {
+        if (!playing) {
           await audio.play();
           playing = true;
-        } else {
+        } else if (toggleIfAlreadyPlaying) {
           audio.pause();
           playing = false;
         }
       } catch (_) {
-        playing = forcePlay ? true : !playing;
+        playing = toggleIfAlreadyPlaying ? !playing : true;
       }
       disc.classList.toggle('spin', playing);
       pillIcon.textContent = playing ? '❚❚' : '▶';
     }
 
-    pill.addEventListener('click', () => toggleAudio(false));
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureMusic(true);
+    });
 
     const scenes = {
       lilies: document.getElementById('scene-lilies'),
@@ -447,277 +470,210 @@
       desktop: document.getElementById('scene-desktop')
     };
 
-    // Тёмно-серая цветочная волна перехода (розы и листья как в видео, но в монохроме)
-    const transitionLayer = document.getElementById('floralTransition');
-    const tCanvas = document.getElementById('floralTransitionCanvas');
-    const tCtx = tCanvas.getContext('2d');
-    let isTransitioning = false;
+    // Сцена 1: стебли снизу + лилии + for Nadin
+    const lCanvas = document.getElementById('lilyCanvas');
+    const lCtx = lCanvas.getContext('2d');
+    const stems = [
+      [195, 490, 145, 250],
+      [195, 490, 200, 195],
+      [195, 490, 252, 245],
+      [195, 490, 122, 315],
+      [195, 490, 272, 310]
+    ];
+    const blooms = [
+      { x: 145, y: 250, c: '#ec649b', s: 0.92 },
+      { x: 200, y: 195, c: '#f48fb1', s: 1.0 },
+      { x: 252, y: 245, c: '#f8bbd0', s: 0.92 },
+      { x: 122, y: 315, c: '#e8edf0', s: 0.78 },
+      { x: 272, y: 310, c: '#e8edf0', s: 0.78 }
+    ];
 
-    const darkRoses = Array.from({ length: 46 }, () => ({
-      x: Math.random() * tCanvas.width,
-      y: tCanvas.height + 60 + Math.random() * 260,
-      r: 34 + Math.random() * 44,
-      speed: 7 + Math.random() * 6,
+    let animT = 0;
+    function renderScene1() {
+      lCtx.fillStyle = 'rgba(5, 5, 7, 0.25)';
+      lCtx.fillRect(0, 0, lCanvas.width, lCanvas.height);
+
+      animT = Math.min(1, animT + 0.009);
+      const stemProgress = Math.min(1, animT / 0.55);
+      const flowerProgress = Math.max(0, (animT - 0.35) / 0.65);
+
+      stems.forEach(([x1, y1, x2, y2]) => {
+        const cx = x1 + (x2 - x1) * stemProgress;
+        const cy = y1 + (y2 - y1) * stemProgress;
+        lCtx.strokeStyle = '#63c948';
+        lCtx.lineWidth = 3.5;
+        lCtx.beginPath();
+        lCtx.moveTo(x1, y1);
+        lCtx.quadraticCurveTo(x1, (y1 + y2) * 0.55, cx, cy);
+        lCtx.stroke();
+      });
+
+      if (flowerProgress > 0) {
+        blooms.forEach((b, i) => {
+          const local = Math.max(0, Math.min(1, (flowerProgress - i * 0.1) * 1.4));
+          if (local <= 0) return;
+          for (let p = 0; p < 6; p++) {
+            lCtx.save();
+            lCtx.translate(b.x, b.y);
+            lCtx.rotate((Math.PI / 3) * p);
+            lCtx.fillStyle = b.c;
+            lCtx.beginPath();
+            lCtx.ellipse(0, -24 * b.s * local, 11 * b.s * local, 26 * b.s * local, 0, 0, Math.PI * 2);
+            lCtx.fill();
+            lCtx.restore();
+          }
+        });
+      }
+
+      if (animT > 0.72) {
+        document.getElementById('dedication').classList.add('show');
+      }
+      requestAnimationFrame(renderScene1);
+    }
+    renderScene1();
+
+    // Медленный переход с тёмными цветами (~2.6 сек)
+    const fLayer = document.getElementById('floralTransition');
+    const fCanvas = document.getElementById('floralTransitionCanvas');
+    const fCtx = fCanvas.getContext('2d');
+    let transitioning = false;
+
+    const darkFlowers = Array.from({ length: 54 }, () => ({
+      x: Math.random() * fCanvas.width,
+      y: fCanvas.height + 60 + Math.random() * 420,
+      size: 28 + Math.random() * 42,
+      speed: 2.2 + Math.random() * 2.4,
       rot: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.04,
-      tone: ['#0c0c10', '#18181f', '#25252e', '#34343f', '#474754'][Math.floor(Math.random() * 5)]
+      rotSpeed: (Math.random() - 0.5) * 0.018,
+      shade: ['#0a0a0d', '#16161c', '#23232c', '#32323d', '#444452'][Math.floor(Math.random() * 5)]
     }));
 
-    function drawRose(ctx, x, y, r, rot, tone) {
+    function drawDarkBlossom(ctx, f) {
       ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-
-      // Листья вокруг бутона
-      ctx.fillStyle = '#121514';
-      for (let i = 0; i < 2; i++) {
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      for (let i = 0; i < 6; i++) {
         ctx.save();
-        ctx.rotate(i * 2.3 + 0.6);
+        ctx.rotate((Math.PI / 3) * i);
+        ctx.fillStyle = f.shade;
         ctx.beginPath();
-        ctx.ellipse(r * 0.85, 0, r * 0.55, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -f.size * 0.42, f.size * 0.25, f.size * 0.46, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
-
-      // Слои лепестков розы
-      for (let ring = 3; ring >= 1; ring--) {
-        const petals = ring + 3;
-        for (let i = 0; i < petals; i++) {
-          ctx.save();
-          ctx.rotate((Math.PI * 2 / petals) * i + ring * 0.4);
-          ctx.fillStyle = ring === 3 ? tone : ring === 2 ? '#2c2c37' : '#4a4a58';
-          ctx.beginPath();
-          ctx.ellipse(0, -r * 0.28 * ring, r * 0.26 * ring, r * 0.34 * ring, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
+      ctx.fillStyle = '#141418';
+      ctx.beginPath();
+      ctx.arc(0, 0, f.size * 0.16, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    function playDarkFloralTransition(targetScene, onMidpoint) {
-      if (isTransitioning) return;
-      isTransitioning = true;
+    function slowDarkFloralTransition(targetKey) {
+      if (transitioning) return;
+      transitioning = true;
 
-      darkRoses.forEach(rose => {
-        rose.x = Math.random() * tCanvas.width;
-        rose.y = tCanvas.height + 50 + Math.random() * 240;
+      darkFlowers.forEach(f => {
+        f.x = Math.random() * fCanvas.width;
+        f.y = fCanvas.height + 50 + Math.random() * 380;
       });
 
-      transitionLayer.classList.add('active');
+      fLayer.classList.add('active');
+      const totalFrames = 155; // ~2.6 сек при 60fps
       let frame = 0;
-      const totalFrames = 68;
-      let midpointFired = false;
+      let switched = false;
 
-      function step() {
+      function tick() {
         frame++;
-        tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height);
+        fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
 
-        const coverRatio = Math.sin((frame / totalFrames) * Math.PI);
-        tCtx.fillStyle = `rgba(6, 6, 9, ${Math.min(0.96, coverRatio * 1.15)})`;
-        tCtx.fillRect(0, 0, tCanvas.width, tCanvas.height);
+        const wave = Math.sin((frame / totalFrames) * Math.PI);
+        fCtx.fillStyle = `rgba(6, 6, 9, ${Math.min(0.95, wave * 1.15)})`;
+        fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
 
-        darkRoses.forEach(rose => {
-          rose.y -= rose.speed * (frame < totalFrames * 0.55 ? 1.25 : 0.9);
-          rose.rot += rose.spin;
-          drawRose(tCtx, rose.x, rose.y, rose.r, rose.rot, rose.tone);
+        darkFlowers.forEach(f => {
+          f.y -= f.speed;
+          f.rot += f.rotSpeed;
+          drawDarkBlossom(fCtx, f);
         });
 
-        if (!midpointFired && frame >= Math.floor(totalFrames * 0.45)) {
-          midpointFired = true;
-          if (onMidpoint) onMidpoint();
+        if (!switched && frame >= Math.floor(totalFrames * 0.5)) {
+          switched = true;
           Object.values(scenes).forEach(s => s.classList.remove('active'));
-          scenes[targetScene].classList.add('active');
+          scenes[targetKey].classList.add('active');
         }
 
         if (frame < totalFrames) {
-          requestAnimationFrame(step);
+          requestAnimationFrame(tick);
         } else {
-          tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height);
-          transitionLayer.classList.remove('active');
-          isTransitioning = false;
+          fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+          fLayer.classList.remove('active');
+          transitioning = false;
         }
       }
-
-      requestAnimationFrame(step);
+      requestAnimationFrame(tick);
     }
 
-    // Сцена 1: Улучшенные многослойные лилии с прожилками и тычинками
-    const canvas = document.getElementById('lilyCanvas');
-    const ctx = canvas.getContext('2d');
-    const particles = Array.from({ length: 48 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      speed: 0.9 + Math.random() * 1.6,
-      alpha: 0.15 + Math.random() * 0.35
-    }));
-
-    const lilies = [
-      { x: 195, y: 205, s: 1.05, c1: '#e6b8cf', c2: '#9a5a7b' },
-      { x: 138, y: 255, s: 0.96, c1: '#d89ab9', c2: '#7a4462' },
-      { x: 252, y: 250, s: 0.96, c1: '#f0cde0', c2: '#8e5474' },
-      { x: 195, y: 295, s: 1.02, c1: '#cf8bae', c2: '#6b3b56' },
-      { x: 120, y: 318, s: 0.78, c1: '#e2e6ea', c2: '#7c8591' },
-      { x: 272, y: 312, s: 0.78, c1: '#d6dce2', c2: '#6d7682' }
-    ];
-
-    let bloom = 0;
-    function drawDetailedLily(x, y, scale, c1, c2, t) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scale * t, scale * t);
-
-      // Мягкое свечение
-      const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 66);
-      glow.addColorStop(0, 'rgba(240, 205, 224, 0.24)');
-      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 66, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 6 лепестков с градиентом и центральной прожилкой
-      for (let i = 0; i < 6; i++) {
-        ctx.save();
-        ctx.rotate((Math.PI / 3) * i + 0.15);
-        const grad = ctx.createLinearGradient(0, 0, 0, -56);
-        grad.addColorStop(0, c2);
-        grad.addColorStop(0.55, c1);
-        grad.addColorStop(1, '#fff5fa');
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(-24, -18, -22, -48, 0, -60);
-        ctx.bezierCurveTo(22, -48, 24, -18, 0, 0);
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(0, -4);
-        ctx.lineTo(0, -48);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Тычинки
-      for (let i = 0; i < 5; i++) {
-        const ang = (Math.PI * 2 / 5) * i;
-        const tx = Math.cos(ang) * 14;
-        const ty = Math.sin(ang) * 14;
-        ctx.strokeStyle = '#d9e0a4';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(tx, ty);
-        ctx.stroke();
-
-        ctx.fillStyle = '#f2c96b';
-        ctx.beginPath();
-        ctx.arc(tx, ty, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function renderLilies() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Тонкий пылевой дождь
-      particles.forEach(p => {
-        ctx.fillStyle = `rgba(220, 218, 232, ${p.alpha})`;
-        ctx.fillRect(p.x, p.y, 1.5, 6);
-        p.y += p.speed;
-        if (p.y > canvas.height) {
-          p.y = -10;
-          p.x = Math.random() * canvas.width;
-        }
-      });
-
-      bloom = Math.min(1, bloom + 0.015);
-
-      // Стебли и листья
-      ctx.lineCap = 'round';
-      lilies.forEach(l => {
-        ctx.strokeStyle = '#4e7a48';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.moveTo(195, 470);
-        ctx.quadraticCurveTo(195, 375, l.x, l.y + 18);
-        ctx.stroke();
-      });
-
-      // Лилии
-      lilies.forEach((l, idx) => {
-        const localT = Math.max(0, Math.min(1, (bloom - idx * 0.09) * 1.65));
-        if (localT > 0) {
-          drawDetailedLily(l.x, l.y, l.s, l.c1, l.c2, localT);
-        }
-      });
-
-      if (bloom > 0.6) {
-        document.getElementById('dedication').classList.add('show');
-      }
-
-      requestAnimationFrame(renderLilies);
-    }
-    renderLilies();
-
-    scenes.lilies.addEventListener('click', () => toggleAudio(true));
-    document.getElementById('toTvBtn').addEventListener('click', (e) => {
+    scenes.lilies.addEventListener('click', () => ensureMusic(false));
+    document.getElementById('openMemoriesBtn').addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleAudio(true);
-      playDarkFloralTransition('tv');
+      ensureMusic(false);
+      slowDarkFloralTransition('tv');
     });
 
-    // Подключение флешки к ТВ + тёмный переход на рабочий стол
-    document.getElementById('plugBtn').addEventListener('click', () => {
-      const bar = document.getElementById('tvBar');
-      const fill = document.getElementById('tvFill');
-      const status = document.getElementById('tvStatus');
-      status.textContent = 'loading your memories...';
-      bar.style.display = 'block';
+    // Сцена 2 -> Сцена 3
+    document.getElementById('usbStick').addEventListener('click', () => {
+      const label = document.getElementById('crtLabel');
+      const box = document.getElementById('loadBox');
+      const fill = document.getElementById('loadFill');
+      label.textContent = 'loading your memories...';
+      box.style.display = 'block';
       requestAnimationFrame(() => { fill.style.width = '100%'; });
-
-      setTimeout(() => {
-        playDarkFloralTransition('desktop');
-      }, 1450);
+      setTimeout(() => slowDarkFloralTransition('desktop'), 2350);
     });
 
-    // Окна на рабочем столе
-    const winBox = document.getElementById('winBox');
-    const winTitle = document.getElementById('winTitle');
-    const winBody = document.getElementById('winBody');
-    const windowsData = {
-      note1: {
-        title: 'reminder.txt',
+    // Окна рабочего стола
+    const xpWindow = document.getElementById('xpWindow');
+    const xpTitle = document.getElementById('xpTitle');
+    const xpContent = document.getElementById('xpContent');
+
+    const apps = {
+      notes: {
+        title: 'Notes',
         html: 'you laugh before the punchline even finishes, and it gets me every time.'
       },
+      love: {
+        title: 'Love Note',
+        html: 'for Nadin — с тобой даже самые тихие вечера звучат как любимая песня.'
+      },
       photo1: {
-        title: 'memory_01.jpg',
-        html: '<img src="photo1.jpg" alt="photo 1" onerror="this.remove()">Baby Came Home 2 — момент, который хочется сохранить.'
+        title: 'Photos 1',
+        html: '<img src="photo1.jpg" alt="photo1" onerror="this.remove()">момент, который хочется пересматривать.'
       },
       photo2: {
-        title: 'memory_02.jpg',
-        html: '<img src="photo2.jpg" alt="photo 2" onerror="this.remove()">for Nadin — всегда рядом в мыслях.'
+        title: 'Photos 2',
+        html: '<img src="photo2.jpg" alt="photo2" onerror="this.remove()">ещё один кадр из нашей истории.'
+      },
+      voice: {
+        title: 'Voice Note',
+        html: '«включи Baby Came Home 2 и просто выдохни».'
+      },
+      song: {
+        title: 'Baby Came Home 2',
+        html: 'The Neighbourhood — нажмите на верхнюю плашку, если хотите поставить на паузу или продолжить.'
       }
     };
 
-    document.querySelectorAll('.desk-icon').forEach(icon => {
+    document.querySelectorAll('.app-icon').forEach(icon => {
       icon.addEventListener('click', () => {
-        const data = windowsData[icon.dataset.win];
-        winTitle.textContent = data.title;
-        winBody.innerHTML = data.html;
-        winBox.classList.add('open');
+        const item = apps[icon.dataset.app];
+        xpTitle.textContent = item.title;
+        xpContent.innerHTML = item.html;
+        xpWindow.classList.add('open');
       });
     });
 
-    document.getElementById('winClose').addEventListener('click', () => {
-      winBox.classList.remove('open');
+    document.getElementById('xpClose').addEventListener('click', () => {
+      xpWindow.classList.remove('open');
     });
   </script>
 </body>
