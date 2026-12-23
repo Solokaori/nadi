@@ -320,7 +320,7 @@
       background:
         radial-gradient(circle at 65% 24%, rgba(244, 143, 177, 0.12), transparent 42%),
         linear-gradient(180deg, #10121a 0%, #191d2b 56%, #111618 57%, #080a0c 100%);
-      padding: 96px 16px 70px;
+      padding: 96px 16px 86px;
       touch-action: pan-y;
     }
 
@@ -358,38 +358,41 @@
     .swipe-hint {
       position: absolute;
       left: 50%;
-      bottom: 34px;
+      bottom: 44px;
       transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 10px;
       background: transparent;
       border: none;
-      color: rgba(240, 239, 245, 0.78);
+      color: rgba(247, 242, 250, 0.92);
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      font-size: 16px;
-      letter-spacing: 0.4px;
-      padding: 6px 10px;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      padding: 10px 14px;
       cursor: pointer;
       white-space: nowrap;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
       animation: swipeNudge 2.4s ease-in-out infinite;
     }
 
     .swipe-arrow {
       font-style: normal;
-      font-size: 18px;
+      font-size: 24px;
+      line-height: 1;
       display: inline-block;
       transition: transform 0.2s ease;
     }
 
     .swipe-hint:hover .swipe-arrow {
-      transform: translateX(4px);
+      transform: translateX(6px);
     }
 
     @keyframes swipeNudge {
-      0%, 100% { transform: translateX(-50%); opacity: 0.65; }
-      50% { transform: translateX(-44%); opacity: 1; }
+      0%, 100% { transform: translateX(-50%); opacity: 0.76; }
+      50% { transform: translateX(-42%); opacity: 1; }
     }
 
     .xp-window {
@@ -899,7 +902,6 @@
         frame++;
         const p = frame / totalFrames;
 
-        // Колоколообразная кривая без резкого старта и финиша
         const veil = Math.pow(Math.sin(Math.PI * p), 0.72);
         const cross = smoothstep(0.28, 0.74, p);
         const flowerFade = Math.sin(Math.PI * Math.pow(p, 0.92));
