@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>for Nadin — Baby Came Home 2</title>
+  <title>for Nadin — Mystery of Love</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=VT323&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,12 +31,13 @@
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(255, 255, 255, 0.1);
     }
 
-    /* Верхний плеер */
+    /* Верхний плеер — увеличен в 1.5 раза */
     .top-pill {
       position: absolute;
-      top: 12px;
+      top: 24px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) scale(1.5);
+      transform-origin: top center;
       z-index: 60;
       display: flex;
       align-items: center;
@@ -174,7 +175,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 78px 22px 46px;
+      padding: 96px 22px 46px;
       color: #e6e4ee;
       touch-action: none;
     }
@@ -313,7 +314,7 @@
       background:
         radial-gradient(circle at 65% 24%, rgba(244, 143, 177, 0.12), transparent 42%),
         linear-gradient(180deg, #10121a 0%, #191d2b 56%, #111618 57%, #080a0c 100%);
-      padding: 66px 16px 46px;
+      padding: 90px 16px 46px;
     }
 
     .desktop-grid {
@@ -414,11 +415,11 @@
 </head>
 <body>
   <div class="phone-frame" id="phoneFrame">
-    <audio id="bgAudio" src="music.mp3" loop preload="auto"></audio>
+    <audio id="bgAudio" src="music.mp3" loop preload="auto" autoplay playsinline></audio>
 
     <div class="top-pill" id="playerPill">
       <div class="mini-disc" id="miniDisc"></div>
-      <span class="pill-title">The Neighbourhood</span>
+      <span class="pill-title">Mystery of Love</span>
       <span class="pill-btn" id="pillIcon">▶</span>
     </div>
 
@@ -483,7 +484,7 @@
         </div>
         <div class="app-icon" data-app="song">
           <div class="app-box">🎧</div>
-          <span>Baby Came Home 2</span>
+          <span>Mystery of Love</span>
         </div>
       </div>
 
@@ -510,22 +511,53 @@
     const disc = document.getElementById('miniDisc');
     const pillIcon = document.getElementById('pillIcon');
     let playing = false;
+    let userPaused = false;
+
+    function syncPlayerUI() {
+      disc.classList.toggle('spin', playing);
+      pillIcon.textContent = playing ? '❚❚' : '▶';
+    }
+
+    async function tryAutoplay() {
+      if (userPaused || playing) return;
+      try {
+        await audio.play();
+        playing = true;
+        syncPlayerUI();
+      } catch (_) {
+        // Браузер может заблокировать звук до первого действия пользователя
+      }
+    }
 
     async function ensureMusic(toggleIfAlreadyPlaying = false) {
       try {
         if (!playing) {
+          userPaused = false;
           await audio.play();
           playing = true;
         } else if (toggleIfAlreadyPlaying) {
           audio.pause();
           playing = false;
+          userPaused = true;
         }
       } catch (_) {
-        playing = toggleIfAlreadyPlaying ? !playing : true;
+        if (toggleIfAlreadyPlaying) {
+          playing = !playing;
+          userPaused = !playing;
+        } else {
+          playing = true;
+        }
       }
-      disc.classList.toggle('spin', playing);
-      pillIcon.textContent = playing ? '❚❚' : '▶';
+      syncPlayerUI();
     }
+
+    window.addEventListener('DOMContentLoaded', tryAutoplay);
+    window.addEventListener('load', tryAutoplay);
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        if (!playing && !userPaused) tryAutoplay();
+      }, { passive: true });
+    });
 
     pill.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -584,7 +616,6 @@
       ctx.rotate(sway);
       ctx.scale(scale * openAmount, scale * openAmount);
 
-      // Мягкое свечение цветка
       const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 74);
       glow.addColorStop(0, 'rgba(247, 178, 209, 0.25)');
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -593,7 +624,6 @@
       ctx.arc(0, 0, 74, 0, Math.PI * 2);
       ctx.fill();
 
-      // 6 лепестков с прожилками
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((Math.PI / 3) * i + 0.14);
@@ -617,7 +647,6 @@
         ctx.restore();
       }
 
-      // Тычинки
       for (let i = 0; i < 6; i++) {
         const ang = (Math.PI * 2 / 6) * i + sway * 1.4;
         const px = Math.cos(ang) * 18;
@@ -642,7 +671,6 @@
 
       lCtx.clearRect(0, 0, lCanvas.width, lCanvas.height);
 
-      // Лёгкая пыльца в воздухе
       pollen.forEach(p => {
         p.y -= p.vy;
         p.x += Math.sin(tClock + p.phase) * 0.35;
@@ -655,7 +683,6 @@
 
       const stemT = Math.min(1, bloomProgress / 0.65);
 
-      // Стебли и листья
       lilies.forEach((l, idx) => {
         const sway = Math.sin(tClock + idx * 0.8) * 0.035;
         const curX = l.bx + (l.tx - l.bx) * stemT + sway * 70;
@@ -675,7 +702,6 @@
         }
       });
 
-      // Лилии
       lilies.forEach((l, idx) => {
         const openT = Math.max(0, Math.min(1, (bloomProgress - l.delay) / 0.42));
         if (openT <= 0) return;
@@ -843,7 +869,7 @@
       if (!dragging || inserted) return;
       const fRect = phoneFrame.getBoundingClientRect();
       const x = Math.max(fRect.left + 8, Math.min(fRect.right - usbStick.offsetWidth - 8, e.clientX - offsetX));
-      const y = Math.max(fRect.top + 60, Math.min(fRect.bottom - usbStick.offsetHeight - 16, e.clientY - offsetY));
+      const y = Math.max(fRect.top + 96, Math.min(fRect.bottom - usbStick.offsetHeight - 16, e.clientY - offsetY));
       usbStick.style.left = `${x}px`;
       usbStick.style.top = `${y}px`;
       usbPort.classList.toggle('hover-target', isOverPort());
@@ -891,11 +917,11 @@
       },
       voice: {
         title: 'Voice Note',
-        html: '«включи Baby Came Home 2 и просто выдохни».'
+        html: '«включи Mystery of Love и просто выдохни».'
       },
       song: {
-        title: 'Baby Came Home 2',
-        html: 'The Neighbourhood — нажмите на верхнюю плашку, если хотите поставить на паузу или продолжить.'
+        title: 'Mystery of Love',
+        html: 'Sufjan Stevens — нажмите на верхнюю плашку, если хотите поставить на паузу или продолжить.'
       }
     };
 
