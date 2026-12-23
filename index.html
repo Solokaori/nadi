@@ -21,6 +21,44 @@
       overflow: hidden;
     }
 
+    /* Входной экран для гарантированного старта музыки */
+    .enter-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(5, 5, 7, 0.92);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: opacity 0.45s ease;
+    }
+    .enter-gate.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .enter-btn {
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #f4f2f7;
+      color: #141418;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .enter-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: rgba(244, 242, 247, 0.72);
+    }
+
     .phone-frame {
       position: relative;
       width: min(100vw - 24px, 390px);
@@ -414,8 +452,14 @@
   </style>
 </head>
 <body>
+  <!-- Входной экран для гарантированного старта музыки -->
+  <div class="enter-gate" id="enterGate">
+    <button class="enter-btn" type="button">Открыть с Mystery of Love</button>
+    <div class="enter-sub">for Nadin</div>
+  </div>
+
   <div class="phone-frame" id="phoneFrame">
-    <audio id="bgAudio" src="music.mp3" loop preload="auto" autoplay playsinline></audio>
+    <audio id="bgAudio" src="music.mp3" loop preload="auto" playsinline></audio>
 
     <div class="top-pill" id="playerPill">
       <div class="mini-disc" id="miniDisc"></div>
@@ -458,33 +502,33 @@
     <!-- Сцена 3 -->
     <section class="scene" id="scene-desktop">
       <div class="desktop-grid">
-        <div class="app-icon" data-app="notes">
+        <div class="app-icon" data-app="note1">
           <div class="app-box">📒</div>
           <span>Notes</span>
         </div>
-        <div class="app-icon" data-app="love">
+        <div class="app-icon" data-app="note2">
           <div class="app-box">💌</div>
-          <span>Love Note</span>
+          <span>Note 2</span>
         </div>
-        <div class="app-icon" data-app="photo1">
+        <div class="app-icon" data-app="note3">
           <div class="app-box">
-            <img src="photo1.jpg" alt="photo1" onerror="this.style.display='none'; this.parentNode.textContent='🖼️';">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80" alt="sunset" onerror="this.style.display='none'; this.parentNode.textContent='🌇';">
           </div>
-          <span>Photos 1</span>
+          <span>Note 3</span>
         </div>
-        <div class="app-icon" data-app="photo2">
+        <div class="app-icon" data-app="note4">
           <div class="app-box">
-            <img src="photo2.jpg" alt="photo2" onerror="this.style.display='none'; this.parentNode.textContent='📷';">
+            <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=400&q=80" alt="sea" onerror="this.style.display='none'; this.parentNode.textContent='🌊';">
           </div>
-          <span>Photos 2</span>
+          <span>Note 4</span>
         </div>
-        <div class="app-icon" data-app="voice">
-          <div class="app-box">🎙️</div>
-          <span>Voice Note</span>
+        <div class="app-icon" data-app="note5">
+          <div class="app-box">🖤</div>
+          <span>Note 5</span>
         </div>
-        <div class="app-icon" data-app="song">
-          <div class="app-box">🎧</div>
-          <span>Mystery of Love</span>
+        <div class="app-icon" data-app="note6">
+          <div class="app-box">🎵</div>
+          <span>Note 6</span>
         </div>
       </div>
 
@@ -496,7 +540,7 @@
         <div class="xp-content" id="xpContent"></div>
       </div>
 
-      <div class="bottom-note">© a little note from me — Aman</div>
+      <div class="bottom-note">© a little Note from me — Aman</div>
     </section>
 
     <!-- Медленный тёмный цветочный переход -->
@@ -510,23 +554,13 @@
     const pill = document.getElementById('playerPill');
     const disc = document.getElementById('miniDisc');
     const pillIcon = document.getElementById('pillIcon');
+    const enterGate = document.getElementById('enterGate');
     let playing = false;
     let userPaused = false;
 
     function syncPlayerUI() {
       disc.classList.toggle('spin', playing);
       pillIcon.textContent = playing ? '❚❚' : '▶';
-    }
-
-    async function tryAutoplay() {
-      if (userPaused || playing) return;
-      try {
-        await audio.play();
-        playing = true;
-        syncPlayerUI();
-      } catch (_) {
-        // Браузер может заблокировать звук до первого действия пользователя
-      }
     }
 
     async function ensureMusic(toggleIfAlreadyPlaying = false) {
@@ -544,19 +578,15 @@
         if (toggleIfAlreadyPlaying) {
           playing = !playing;
           userPaused = !playing;
-        } else {
-          playing = true;
         }
       }
       syncPlayerUI();
     }
 
-    window.addEventListener('DOMContentLoaded', tryAutoplay);
-    window.addEventListener('load', tryAutoplay);
-    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(evt => {
-      document.addEventListener(evt, () => {
-        if (!playing && !userPaused) tryAutoplay();
-      }, { passive: true });
+    enterGate.addEventListener('click', async () => {
+      await ensureMusic(false);
+      enterGate.classList.add('hide');
+      setTimeout(() => enterGate.remove(), 460);
     });
 
     pill.addEventListener('click', (e) => {
@@ -570,7 +600,7 @@
       desktop: document.getElementById('scene-desktop')
     };
 
-    // Сцена 1: более живой букет лилий с покачиванием, прожилками и пыльцой
+    // Сцена 1: живой букет лилий с покачиванием, прожилками и пыльцой
     const lCanvas = document.getElementById('lilyCanvas');
     const lCtx = lCanvas.getContext('2d');
 
@@ -899,29 +929,29 @@
     const xpContent = document.getElementById('xpContent');
 
     const apps = {
-      notes: {
+      note1: {
         title: 'Notes',
         html: 'you laugh before the punchline even finishes, and it gets me every time.'
       },
-      love: {
-        title: 'Love Note',
+      note2: {
+        title: 'Note 2',
         html: 'for Nadin — с тобой даже самые тихие вечера звучат как любимая песня.'
       },
-      photo1: {
-        title: 'Photos 1',
-        html: '<img src="photo1.jpg" alt="photo1" onerror="this.remove()">момент, который хочется пересматривать.'
+      note3: {
+        title: 'Note 3',
+        html: '<img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="sunset" onerror="this.remove()">закаты, которые хочется хранить в памяти.'
       },
-      photo2: {
-        title: 'Photos 2',
-        html: '<img src="photo2.jpg" alt="photo2" onerror="this.remove()">ещё один кадр из нашей истории.'
+      note4: {
+        title: 'Note 4',
+        html: '<img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=800&q=80" alt="sea" onerror="this.remove()">море, тишина и ощущение дома рядом с тобой.'
       },
-      voice: {
-        title: 'Voice Note',
-        html: '«включи Mystery of Love и просто выдохни».'
+      note5: {
+        title: 'Note 5',
+        html: '🖤 — сколько бы ни прошло времени, ты всегда остаёшься главным человеком.'
       },
-      song: {
-        title: 'Mystery of Love',
-        html: 'Sufjan Stevens — нажмите на верхнюю плашку, если хотите поставить на паузу или продолжить.'
+      note6: {
+        title: 'Note 6',
+        html: '🎵 Mystery of Love — Sufjan Stevens. Нажми на верхнюю плашку, чтобы поставить на паузу или продолжить.'
       }
     };
 
