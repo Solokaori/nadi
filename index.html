@@ -314,7 +314,8 @@
       background:
         radial-gradient(circle at 65% 24%, rgba(244, 143, 177, 0.12), transparent 42%),
         linear-gradient(180deg, #10121a 0%, #191d2b 56%, #111618 57%, #080a0c 100%);
-      padding: 90px 16px 46px;
+      padding: 96px 16px 70px;
+      touch-action: pan-y;
     }
 
     .desktop-grid {
@@ -348,49 +349,77 @@
       box-shadow: 0 6px 14px rgba(0,0,0,0.45);
     }
 
+    .swipe-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 34px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(240, 239, 245, 0.88);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+    .swipe-hint:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
     .xp-window {
       position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 46px;
+      left: 14px;
+      right: 14px;
+      bottom: 42px;
+      max-height: 76%;
       background: #171821;
       border: 2px solid #6b7191;
-      border-radius: 8px 8px 0 0;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.75);
       display: none;
+      flex-direction: column;
       z-index: 25;
       overflow: hidden;
     }
-    .xp-window.open { display: block; }
+    .xp-window.open { display: flex; }
 
     .xp-bar {
       background: linear-gradient(90deg, #1b1f33, #373f63);
       color: #fff;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-size: 12px;
       font-weight: 600;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
     }
     .xp-close {
       background: #2b2e3d;
       color: #fff;
       border: 1px solid #8a90b0;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       font-size: 11px;
       cursor: pointer;
     }
     .xp-content {
-      padding: 14px;
+      padding: 14px 16px 18px;
       color: #eceaf5;
-      font-family: 'VT323', monospace;
-      font-size: 21px;
-      line-height: 1.25;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      line-height: 1.48;
+      overflow-y: auto;
+      white-space: pre-line;
     }
     .xp-sticker {
-      font-size: 64px;
+      font-size: 46px;
       text-align: center;
       line-height: 1.1;
       margin-bottom: 10px;
@@ -407,6 +436,69 @@
       font-size: 15px;
       color: rgba(235, 232, 244, 0.78);
       pointer-events: none;
+    }
+
+    /* СЦЕНА 4: Коричневый лист (появляется по свайпу вправо) */
+    #scene-letter {
+      background: radial-gradient(circle at 50% 30%, #2d2018 0%, #140e0a 100%);
+      padding: 96px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      touch-action: pan-y;
+    }
+
+    .brown-paper {
+      width: 100%;
+      flex: 1;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 236, 205, 0.08), transparent 45%),
+        linear-gradient(160deg, #8b6343 0%, #6e4a30 52%, #593923 100%);
+      border: 1px solid rgba(255, 224, 185, 0.25);
+      border-radius: 16px;
+      padding: 22px 20px;
+      color: #f6ead9;
+      box-shadow:
+        0 20px 42px rgba(0, 0, 0, 0.55),
+        inset 0 0 28px rgba(32, 18, 10, 0.45);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .paper-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 26px;
+      color: #ffe9cc;
+      border-bottom: 1px solid rgba(255, 233, 204, 0.25);
+      padding-bottom: 8px;
+      text-align: center;
+    }
+
+    .paper-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      line-height: 1.55;
+      color: #f6ead9;
+      white-space: pre-line;
+    }
+
+    .back-btn {
+      background: rgba(255, 233, 204, 0.14);
+      border: 1px solid rgba(255, 233, 204, 0.32);
+      color: #f6ead9;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      flex-shrink: 0;
+    }
+    .back-btn:hover {
+      background: rgba(255, 233, 204, 0.24);
     }
   </style>
 </head>
@@ -481,6 +573,8 @@
         </div>
       </div>
 
+      <button class="swipe-hint" id="toLetterBtn" type="button">свайпни вправо → лист</button>
+
       <div class="xp-window" id="xpWindow">
         <div class="xp-bar">
           <span id="xpTitle">Notes</span>
@@ -490,6 +584,17 @@
       </div>
 
       <div class="bottom-note">© a little Note from me — Aman</div>
+    </section>
+
+    <!-- Сцена 4: Коричневый лист -->
+    <section class="scene" id="scene-letter">
+      <div class="brown-paper">
+        <div class="paper-title">Ещё одно письмо</div>
+        <div class="paper-text">Здесь будет твой дополнительный текст для Надин.
+
+Просто замени эти строки прямо в коде (блок paper-text) на то, что хочешь написать на коричневом листе.</div>
+      </div>
+      <button class="back-btn" id="backToDesktopBtn" type="button">← назад к Notes</button>
     </section>
 
     <!-- Медленный тёмный цветочный переход -->
@@ -551,7 +656,8 @@
     const scenes = {
       lilies: document.getElementById('scene-lilies'),
       tv: document.getElementById('scene-tv'),
-      desktop: document.getElementById('scene-desktop')
+      desktop: document.getElementById('scene-desktop'),
+      letter: document.getElementById('scene-letter')
     };
 
     // Сцена 1: живой букет лилий с покачиванием, прожилками и пыльцой
@@ -876,7 +982,7 @@
     usbStick.addEventListener('pointercancel', endDrag);
     usbStick.addEventListener('dblclick', triggerInsert);
 
-    // Окна рабочего стола
+    // Окна рабочего стола с твоими текстами 1–6
     const xpWindow = document.getElementById('xpWindow');
     const xpTitle = document.getElementById('xpTitle');
     const xpContent = document.getElementById('xpContent');
@@ -884,27 +990,53 @@
     const apps = {
       note1: {
         title: 'Notes',
-        html: '<div class="xp-sticker">📒</div>you laugh before the punchline even finishes, and it gets me every time.'
+        html: `<div class="xp-sticker">📒</div>Я ЛЮБЛЮ ТЕБЯ. И я хочу дать тебе свободу, которую ты заслуживаешь, без клеток, без ревнивых проверок, без допросов и без того чувства, что рядом со мной надо сжиматься и подбирать слова. Я долго думал, что внутри меня так зацепило, оказалась одна простая штука: если ты нашёл своего человека, за него борются, ставят его впереди планов и не ищут чистых путей отступления.
+
+Я не боюсь, что мы разные и меня вообще не пугают шероховатости. В «Дневнике памяти» есть эта честная мысль, что легко не будет, придётся стараться каждый день, иногда спорить, иногда заново узнавать друг друга. самое важное происходит не в громких сценах, а в том, как два человека пытаются понять друг друга в обычный вечер. Мне не нужна стерильная картинка, где все идет по шаблону, я хочу настоящих нас/
+
+потерять именно тебя я боюсь очень правда, до дрожи. Никто в этом мире не значит для меня больше, чем ты. а именно ты, со своим характером, паузами и настроениями. Я провёл эти дни в раздумьях, чего я хочу на самом деле, что мне нужно и чего я боюсь. и я понял, независимо от того, что будет дальше, я хочу быть с тобой. Я боюсь потерять не уверенность в человеке, не будущее, я боюсь потерять Именно тебя, Надин, я боюсь терять человека.
+
+Я не хочу откладывать нас на потом и не собираюсь ждать идеального понедельника или удобного момента. Я свой шаг сделал. Мне не нужно искать запасные варианты в голове, потому что мой выбор уже сделан, и отступать я не собираюсь.`
       },
       note2: {
         title: 'Note 2',
-        html: '<div class="xp-sticker">💌</div>for Nadin — с тобой даже самые тихие вечера звучат как любимая песня.'
+        html: `<div class="xp-sticker">💌</div>Самое важное для меня сейчас чтобы ты не чувствовала стыд или боль за то, что в какой-то период не можешь дать столько же. Усталость не делает тебя хуже, а нехватка ресурса не отменяет твою ценность. Тебе не нужно «зарабатывать» право быть любимой или притворяться сильной, когда внутри всё трещит. Отношения это не всегда 50 на 50, это может быть иногда и 99 на 1, а может и наоборот, я хочу сказать, что ты можешь на меня положиться, ты всегда можешь дать мне ключи от машины и руль, которым я буду водить.
+
+и Нади, Я хочу поглотить твои страхи, твои скорби и переживания, не в смысле сделать вид, что их нет, а забрать на себя ту тяжесть, которую тебе одной тащить слишком больно. Я буду выбирать тебя и в горе, и в радости, в беспорядке и в полной неопределённости.
+
+Если сегодня ты можешь дать меньше я возьму больше, без упрёков, без подсчётов и без скрытой обиды. А когда придёт мой сложный день, мне просто важно знать, что я могу опереться на тебя без страха. Пусть баланс качается тудасюда, главное чтобы мы не отпускали друг друга.`
       },
       note3: {
         title: 'Note 3',
-        html: '<div class="xp-sticker">🌇</div>закаты, которые хочется хранить в памяти.'
+        html: `<div class="xp-sticker">🌇</div>я хочу сам сделать так, чтобы ты снова засияла чтобы ты снова получила глоток чистого воздуха. Не из жалости, не из чувства долга и не ради галочки. Я хочу быть тем человеком, который сделает тебя снова яркой искрой, потому что я хочу видеть твоё цветение и стоять рядом, когда ты раскрываешься. Это так и будет. Я хочу этого
+
+В «Поцелуе» Климта два разных мира не ломают друг друга и не пытаются стать копией одного и того же, они сплетаются там, где начинается неизвестность. Мне до сих пор нравится смотреть на эту картину, потому что в ней есть принятие разницы.
+Мне не хочется, чтобы между нами росли стены из недосказанности. Если ты чувствуешь что-то своё скажи, даже если кажется, что я пойму не сразу.
+
+Я готов переспрашивать, учиться твоему языку и уважать твои границы. и Нади, для меня ТЫ - моя Роза из «Маленького принца», необыкновенная, единственная, ради которой хочется беречь каждый день.`
       },
       note4: {
         title: 'Note 4',
-        html: '<div class="xp-sticker">🌊</div>море, тишина и ощущение дома рядом с тобой.'
+        html: `<div class="xp-sticker">🌊</div>Я никогда тебе этого не рассказывал настолько прямо, но я хочу тебя, духовно, ментально и телесно. И ты мне нужна каждый день, абсолютно каждый день я нуждаюсь в тебе, я хочу тебя, я желаю тебя, я люблю тебя и буду любить и делать всё, что от меня зависит.
+
+Я не хочу жить в режиме недосказанности и намёков. Я хочу говорить о своих чувствах громко и прямо, чтобы тебе не приходилось гадать, что у меня на уме и не остыл ли я. Если я смотрю на тебя так, что сам сбиваюсь с мысли, заплетаюсь, это не потому, что мне что-то от тебя нужно в моменте, а потому что я правда люблю тебя
+
+я хочу тебя целиком - твой ум, твой голос, твоё тело, твоё молчание и при этом оставляю тебе пространство быть свободной.`
       },
       note5: {
         title: 'Note 5',
-        html: '<div class="xp-sticker">🖤</div>сколько бы ни прошло времени, ты всегда остаёшься главным человеком.'
+        html: `<div class="xp-sticker">🖤</div>Я хочу держать твою руку во время родов. Я буду мыть тебя в те моменты, когда тебе будет очень плохо и не останется сил даже на самые простые вещи. И я не буду считать это подвигом или поводом для упрёков.
+
+Как у Ремарка в «Триумфальной арке» или в старых письмах, когда уходит весь шум, остаётся самое простое: человек, к которому хочется вернуться. Я не исчезну, когда закончится эйфори и не превращусь в тень, когда нужно будет принять решение. Я буду возвращаться к тебе, каждый раз
+
+Если ты устала, заболела, разозлилась или просто не знаешь, что делать дальше я никуда не деваюсь. Даже если в какой-то день ты не сможешь дать ничего, я всё равно останусь рядом и буду держать этот берег.`
       },
       note6: {
         title: 'Note 6',
-        html: '<div class="xp-sticker">🎵</div>Mystery of Love — Sufjan Stevens. Нажми на верхнюю плашку, чтобы поставить на паузу или продолжить.'
+        html: `<div class="xp-sticker">🎵</div>Я хочу греть тебе ноги в те дни, когда будет мёрзло. Хочу слушать музыку, под которую ты красишься. Хочу наконец попробовать твою пасту с креветками и колу зеро. Хочу встречать тебя каждый день после работы.
+
+Только ты заставляешь меня двигаться дальше
+И только тебя я хочу видеть рядом с собой`
       }
     };
 
@@ -913,12 +1045,45 @@
         const item = apps[icon.dataset.app];
         xpTitle.textContent = item.title;
         xpContent.innerHTML = item.html;
+        xpContent.scrollTop = 0;
         xpWindow.classList.add('open');
       });
     });
 
     document.getElementById('xpClose').addEventListener('click', () => {
       xpWindow.classList.remove('open');
+    });
+
+    // Свайп вправо на рабочем столе -> переход к коричневому листу
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let trackingSwipe = false;
+
+    scenes.desktop.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.xp-window') || e.target.closest('.app-icon')) return;
+      trackingSwipe = true;
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+    });
+
+    scenes.desktop.addEventListener('pointerup', (e) => {
+      if (!trackingSwipe) return;
+      trackingSwipe = false;
+      const dx = e.clientX - swipeStartX;
+      const dy = Math.abs(e.clientY - swipeStartY);
+      if (dx > 60 && dy < 80) {
+        xpWindow.classList.remove('open');
+        slowDarkFloralTransition('letter');
+      }
+    });
+
+    document.getElementById('toLetterBtn').addEventListener('click', () => {
+      xpWindow.classList.remove('open');
+      slowDarkFloralTransition('letter');
+    });
+
+    document.getElementById('backToDesktopBtn').addEventListener('click', () => {
+      slowDarkFloralTransition('desktop');
     });
   </script>
 </body>
