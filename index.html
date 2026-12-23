@@ -79,17 +79,23 @@
       font-size: 10px;
     }
 
-    /* Сцены */
+    /* Сцены — плавность управляется переходом без рывков */
     .scene {
       position: absolute;
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.65s ease;
+      z-index: 1;
     }
     .scene.active {
       opacity: 1;
       pointer-events: auto;
+      z-index: 2;
+    }
+    .scene.incoming {
+      opacity: 1;
+      pointer-events: none;
+      z-index: 3;
     }
 
     /* СЦЕНА 1: Живой букет лилий + медленный текст */
@@ -163,7 +169,7 @@
       z-index: 50;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.55s ease;
+      transition: opacity 0.35s ease;
     }
     #floralTransition.active { opacity: 1; }
     #floralTransitionCanvas { width: 100%; height: 100%; display: block; }
@@ -824,24 +830,33 @@
     }
     renderScene1();
 
-    // Медленный тёмный цветочный переход (~2.8 сек)
+    // Плавный тёмный цветочный переход с кроссфейдом без обрыва
     const fLayer = document.getElementById('floralTransition');
     const fCanvas = document.getElementById('floralTransitionCanvas');
     const fCtx = fCanvas.getContext('2d');
     let transitioning = false;
+    let activeSceneKey = 'lilies';
 
-    const darkFlowers = Array.from({ length: 58 }, () => ({
+    const darkFlowers = Array.from({ length: 64 }, () => ({
       x: Math.random() * fCanvas.width,
-      y: fCanvas.height + 60 + Math.random() * 440,
-      size: 28 + Math.random() * 44,
-      speed: 2.0 + Math.random() * 2.2,
+      y: fCanvas.height + 60 + Math.random() * 480,
+      size: 28 + Math.random() * 46,
+      speed: 1.65 + Math.random() * 1.85,
       rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.015,
+      rotSpeed: (Math.random() - 0.5) * 0.012,
+      phase: Math.random() * Math.PI * 2,
       shade: ['#09090c', '#15151b', '#22222b', '#31313c', '#454554'][Math.floor(Math.random() * 5)]
     }));
 
-    function drawDarkBlossom(ctx, f) {
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function drawDarkBlossom(ctx, f, alpha) {
+      if (alpha <= 0.005) return;
       ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.translate(f.x, f.y);
       ctx.rotate(f.rot);
       for (let i = 0; i < 6; i++) {
@@ -861,42 +876,61 @@
     }
 
     function slowDarkFloralTransition(targetKey) {
-      if (transitioning) return;
+      if (transitioning || targetKey === activeSceneKey) return;
       transitioning = true;
+
+      const prevScene = scenes[activeSceneKey];
+      const nextScene = scenes[targetKey];
+
+      Object.values(scenes).forEach(s => s.classList.remove('incoming'));
+      nextScene.style.opacity = '0';
+      nextScene.classList.add('incoming');
 
       darkFlowers.forEach(f => {
         f.x = Math.random() * fCanvas.width;
-        f.y = fCanvas.height + 50 + Math.random() * 420;
+        f.y = fCanvas.height + 40 + Math.random() * 440;
       });
 
       fLayer.classList.add('active');
-      const totalFrames = 168;
+      const totalFrames = 210;
       let frame = 0;
-      let switched = false;
 
       function tick() {
         frame++;
-        fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+        const p = frame / totalFrames;
 
-        const wave = Math.sin((frame / totalFrames) * Math.PI);
-        fCtx.fillStyle = `rgba(6, 6, 9, ${Math.min(0.96, wave * 1.15)})`;
+        // Колоколообразная кривая без резкого старта и финиша
+        const veil = Math.pow(Math.sin(Math.PI * p), 0.72);
+        const cross = smoothstep(0.28, 0.74, p);
+        const flowerFade = Math.sin(Math.PI * Math.pow(p, 0.92));
+
+        prevScene.style.opacity = String(1 - cross);
+        nextScene.style.opacity = String(cross);
+
+        fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+        fCtx.fillStyle = `rgba(6, 6, 9, ${Math.min(0.95, veil * 0.96)})`;
         fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
 
         darkFlowers.forEach(f => {
           f.y -= f.speed;
+          f.x += Math.sin(frame * 0.025 + f.phase) * 0.35;
           f.rot += f.rotSpeed;
-          drawDarkBlossom(fCtx, f);
-        });
 
-        if (!switched && frame >= Math.floor(totalFrames * 0.5)) {
-          switched = true;
-          Object.values(scenes).forEach(s => s.classList.remove('active'));
-          scenes[targetKey].classList.add('active');
-        }
+          const edgeFade = smoothstep(-40, 140, f.y) * (1 - smoothstep(fCanvas.height * 0.55, fCanvas.height + 120, f.y));
+          const alpha = Math.max(0, Math.min(0.95, flowerFade * (0.45 + 0.55 * edgeFade)));
+          drawDarkBlossom(fCtx, f, alpha);
+        });
 
         if (frame < totalFrames) {
           requestAnimationFrame(tick);
         } else {
+          Object.values(scenes).forEach(s => {
+            s.classList.remove('active', 'incoming');
+            s.style.opacity = '';
+          });
+          nextScene.classList.add('active');
+          activeSceneKey = targetKey;
+
           fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
           fLayer.classList.remove('active');
           transitioning = false;
