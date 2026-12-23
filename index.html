@@ -356,20 +356,34 @@
       transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: rgba(240, 239, 245, 0.88);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      color: rgba(240, 239, 245, 0.78);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      padding: 6px 10px;
       cursor: pointer;
-      backdrop-filter: blur(6px);
       white-space: nowrap;
-      transition: background 0.2s ease;
+      animation: swipeNudge 2.4s ease-in-out infinite;
     }
-    .swipe-hint:hover {
-      background: rgba(255, 255, 255, 0.16);
+
+    .swipe-arrow {
+      font-style: normal;
+      font-size: 18px;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .swipe-hint:hover .swipe-arrow {
+      transform: translateX(4px);
+    }
+
+    @keyframes swipeNudge {
+      0%, 100% { transform: translateX(-50%); opacity: 0.65; }
+      50% { transform: translateX(-44%); opacity: 1; }
     }
 
     .xp-window {
@@ -573,7 +587,10 @@
         </div>
       </div>
 
-      <button class="swipe-hint" id="toLetterBtn" type="button">свайпни вправо → лист</button>
+      <button class="swipe-hint" id="toLetterBtn" type="button">
+        <span class="swipe-arrow">→</span>
+        <span>свайпни, когда всё прочитаешь</span>
+      </button>
 
       <div class="xp-window" id="xpWindow">
         <div class="xp-bar">
